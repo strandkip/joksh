@@ -1,0 +1,10 @@
+# What this repository is and where it stands, for its GitHub
+# description and topics and for https://github.com/strandkip. Keep it
+# true: change it in the same pull request as the work that changes it.
+# The keys are described in tools/profile in strandkip/conventions.
+rank: 30
+description: oksh, the portable OpenBSD Korn shell, with multi-line editing (set -o multiline) and line-editor fixes.
+state: working
+agents: the portable OpenBSD Korn shell (oksh) with `set -o multiline`
+agents: and line-editor fixes. Not part of OpenBSD or oksh. Public domain
+agents: and BSD/ISC, as oksh's files say.
