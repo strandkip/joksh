@@ -16,14 +16,14 @@
 
 #if !defined(SMALL) && !defined(NO_CURSES)
 #ifdef HAVE_CURSES
-# include <term.h>
 # include <curses.h>
-#elif defined(HAVE_NCURSES)
 # include <term.h>
+#elif defined(HAVE_NCURSES)
 # include <ncurses.h>
+# include <term.h>
 #elif defined(HAVE_NCURSESNCURSES)
-# include <ncurses/term.h>
 # include <ncurses/ncurses.h>
+# include <ncurses/term.h>
 #endif
 #endif
 
@@ -1243,6 +1243,7 @@ set_array(const char *var, int reset, char **vals)
 void
 initcurses(void)
 {
+#ifndef NO_CURSES
 	struct tbl *vp = global("TERM");
 	int ret;
 
@@ -1251,5 +1252,6 @@ initcurses(void)
 		    shl_out->fd, &ret) == ERR)
 			del_curterm(cur_term);
 	}
+#endif
 }
 #endif /* SMALL */

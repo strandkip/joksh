@@ -22,14 +22,14 @@
 #include <string.h>
 #if !defined(SMALL) && !defined(NO_CURSES)
 #ifdef HAVE_CURSES
-# include <term.h>
 # include <curses.h>
-#elif defined(HAVE_NCURSES)
 # include <term.h>
+#elif defined(HAVE_NCURSES)
 # include <ncurses.h>
+# include <term.h>
 #elif defined(HAVE_NCURSESNCURSES)
-# include <ncurses/term.h>
 # include <ncurses/ncurses.h>
+# include <ncurses/term.h>
 #endif
 #endif
 
@@ -1175,7 +1175,7 @@ x_redraw(int limit)
 	x_adj_ok = 0;
 	if (limit == -2) {
 		int cleared = 0;
-#ifndef SMALL
+#if !defined(SMALL) && !defined(NO_CURSES)
 		if (cur_term == NULL && Flag(FTALKING))
 			initcurses();
 		if (cur_term != NULL && clear_screen != NULL) {
@@ -2398,6 +2398,8 @@ x_emacs_resize(void)
 	 */
 	if (x_ml_on)
 		x_ml_top();
+#endif
+#if !defined(SMALL) && !defined(NO_CURSES)
 	if (cur_term != NULL) {
 		if (carriage_return != NULL &&
 		    tputs(carriage_return, 1, x_putc) != ERR)

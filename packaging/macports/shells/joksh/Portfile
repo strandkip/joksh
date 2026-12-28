@@ -28,6 +28,9 @@ license             BSD ISC public-domain
 
 depends_lib         port:ncurses
 
+# joksh 1.1's configure does not find ncurses with an older compiler.
+compiler.c_standard 2011
+
 configure.args      --mandir=${prefix}/share/man
 
 test.run            yes

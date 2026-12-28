@@ -20,8 +20,8 @@
 #
 
 # Build joksh and run the line editing tests on every pull request and
-# push to main: on Linux with gcc and clang, on Linux under ASan and
-# UBSan, and on macOS. GitHub has no hosted OpenBSD runners.
+# push to main: on Linux with gcc and clang, under ASan and UBSan, and
+# without curses, and on macOS. GitHub has no hosted OpenBSD runners.
 #
 # EDITWAIT gives the tests longer than the harness's own 50ms to wait
 # for the shell, since the runners are shared and can be slow.
@@ -59,6 +59,10 @@ jobs:
               -fno-sanitize=shift-base -fno-sanitize-recover=undefined
               -fno-omit-frame-pointer
             ldflags: -fsanitize=address,undefined
+          - name: Linux, no curses
+            os: ubuntu-24.04
+            cc: gcc
+            args: --disable-curses
           - name: macOS
             os: macos-15
             cc: clang
@@ -78,13 +82,14 @@ jobs:
       - name: Configure
         run: |
           if [ -n "$TEST_CFLAGS" ]; then
-            CFLAGS=$TEST_CFLAGS LDFLAGS=$TEST_LDFLAGS ./configure
+            CFLAGS=$TEST_CFLAGS LDFLAGS=$TEST_LDFLAGS ./configure $TEST_ARGS
           else
-            ./configure
+            ./configure $TEST_ARGS
           fi
         env:
           TEST_CFLAGS: ${{ matrix.cflags }}
           TEST_LDFLAGS: ${{ matrix.ldflags }}
+          TEST_ARGS: ${{ matrix.args }}
       - name: Build
         run: make
       - name: Test

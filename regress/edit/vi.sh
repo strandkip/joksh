@@ -350,6 +350,9 @@ testseq "\0033/abc\0003\0033/\0027a" " # /abc^C\r\n # /a"
 testseq "\0033/abc\0003\0033/\0010a" " # /abc^C\r\n # /\b \b"
 testseq "abc\00332/x\0003" " # abc\b\b\b/  \b\bx^C\r\n # "
 
+# joksh: configure found no curses, so there is no multi-line display.
+grep -q '^#define NO_CURSES' ../../pconfig.h && exit 0
+
 # set -o multiline: Long lines continue on the following screen lines.
 # The terminal is 80 columns wide. The xterm terminfo entry has
 # automatic margins, cursor up (\E[A) and clear to end of screen (\E[J).

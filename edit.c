@@ -19,15 +19,28 @@
 #include <unistd.h>
 #if !defined(SMALL) && !defined(NO_CURSES)
 #ifdef HAVE_CURSES
-# include <term.h>
 # include <curses.h>
-#elif defined(HAVE_NCURSES)
 # include <term.h>
+#elif defined(HAVE_NCURSES)
 # include <ncurses.h>
+# include <term.h>
 #elif defined(HAVE_NCURSESNCURSES)
-# include <ncurses/term.h>
 # include <ncurses/ncurses.h>
+# include <ncurses/term.h>
 #endif
+#endif
+#if !defined(SMALL) && defined(NO_CURSES)
+/*
+ * Without curses, x_ml_init() finds no terminal and the multi-line display
+ * is never used. These let the rest of it compile.
+ */
+# define cur_term		NULL
+# define auto_right_margin	0
+# define cursor_up		((char *)NULL)
+# define clr_eos		((char *)NULL)
+# define parm_right_cursor	((char *)NULL)
+# define tputs(s, n, f)		((void)(s))
+# define tparm(s, a, b, c, d, e, f, g, h, i)	(s)
 #endif
 
 #include "sh.h"

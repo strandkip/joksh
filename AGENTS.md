@@ -121,7 +121,7 @@ Building and testing
   then `make` and `ASAN_OPTIONS=detect_leaks=0 make test`.
 * `.github/workflows/test.yml` builds and tests every push to `main` and
   every pull request, on Linux with gcc and clang, on Linux under ASan
-  and UBSan, and on macOS. GitHub has no hosted OpenBSD runners.
+  and UBSan, on Linux without curses, and on macOS. GitHub has no hosted OpenBSD runners.
 * Lumo does not review joksh's pull requests, unlike those of the other
   Strandkip repositories: too much of the code is upstream's (Joe,
   December 2026).
@@ -234,8 +234,7 @@ Kirill's fixes may reach OpenBSD in another form, and joksh's "window
 buffers big enough for stray UTF-8 bytes" builds on his vi fix, so check
 it when his changes land.
 
-Known gaps: oksh's own `--disable-curses` build does not compile (not
-joksh's doing), `t;` in vi mode stays put as it does upstream, and a
+Known gaps: `t;` in vi mode stays put as it does upstream, and a
 byte that cuts short a character after `f`, `t` or `r` is swallowed with
 the error.
 

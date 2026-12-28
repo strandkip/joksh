@@ -261,10 +261,12 @@ EOF
   fi
 }
 
+# curses.h must come before term.h: in the other order, ncurses repeats two
+# typedefs, which is an error before C11.
 cursescheck() {
   cat << EOF > conftest.c
-#include <term.h>
 #include <curses.h>
+#include <term.h>
 int main(void){setupterm(NULL, 0, NULL);return 0;}
 EOF
   $cc $cflags -o conftest.o -c conftest.c > /dev/null 2>&1
@@ -388,8 +390,8 @@ EOF
 
 ncursescheck() {
   cat << EOF > conftest.c
-#include <term.h>
 #include <ncurses.h>
+#include <term.h>
 int main(void){setupterm(NULL, 0, NULL);return 0;}
 EOF
   $cc $cflags -o conftest.o -c conftest.c -lncurses > /dev/null 2>&1
@@ -405,8 +407,8 @@ EOF
 
 ncursesncursescheck() {
   cat << EOF > conftest.c
-#include <ncurses/term.h>
 #include <ncurses/ncurses.h>
+#include <ncurses/term.h>
 int main(void){setupterm(NULL, 0, NULL);return 0;}
 EOF
   $cc $cflags -o conftest.o -c conftest.c -lncurses > /dev/null 2>&1
@@ -1232,14 +1234,14 @@ if [ $curses -eq 1 ] ; then
       else
 	echo "#define NO_CURSES" >> pconfig.h
 	echo "not found"
-	echo "joksh will be built without screen clearing support"
+	echo "joksh will be built without screen clearing support or multiline"
       fi
     fi
   fi
 else
   echo "#define NO_CURSES" >> pconfig.h
   echo "disabled by user"
-  echo "joksh will be built without screen clearing support"
+  echo "joksh will be built without screen clearing support or multiline"
 fi
 
 printf "checking for issetugid... "
