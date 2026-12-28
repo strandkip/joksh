@@ -81,8 +81,10 @@ macOS 27 on Apple silicon, where the MacPorts port builds joksh 1.0 and
 passes all its tests. An earlier, vi-only version of the multiline code has
 been in daily use on macOS. On OpenBSD 8.0 on amd64, in a VM, the OpenBSD
 port builds and installs joksh 1.0, and the tests pass once they are given
-longer to wait for the shell (`EDITWAIT=100 make test`). Reports from other
-systems are welcome.
+longer to wait for the shell (`EDITWAIT=100 make test`). joksh 1.1 builds
+from source and passes its tests on Linux, on macOS 27 on Apple silicon, and
+on OpenBSD 8.0 on arm64, in an emulated VM. Reports from other systems are
+welcome.
 
 What joksh changes
 ------------------
