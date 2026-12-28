@@ -3,12 +3,12 @@ COMMENT=	portable OpenBSD ksh with multi-line editing
 V=		1.0
 DISTNAME=	joksh-${V}
 CATEGORIES=	shells
-HOMEPAGE=	https://github.com/ableyjoe/joksh
+HOMEPAGE=	https://github.com/strandkip/joksh
 
 # Public domain, with BSD and ISC licensed portability files
 PERMIT_PACKAGE=	Yes
 
-SITES=		https://github.com/ableyjoe/joksh/releases/download/joksh-${V}/
+SITES=		https://github.com/strandkip/joksh/releases/download/joksh-${V}/
 
 WANTLIB=	c curses
 

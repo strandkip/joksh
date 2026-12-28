@@ -41,7 +41,7 @@ pf=packaging/macports/shells/joksh/Portfile
 old=$(awk '$1 == "github.setup" { print $4 }' "$pf")
 [ "$old" = "$v" ] || sed -i.bak 's/^revision\( *\)[0-9][0-9]*$/revision\10/' "$pf"
 sed -i.bak \
-    -e "s/^\(github.setup *ableyjoe joksh \)[^ ]*\( joksh-\)$/\1$v\2/" \
+    -e "s/^\(github.setup *strandkip joksh \)[^ ]*\( joksh-\)$/\1$v\2/" \
     -e "s/^\(checksums *rmd160  \)[0-9a-f]*\( \\\\\)$/\1$rmd160\2/" \
     -e "s/^\( *sha256  \)[0-9a-f]*\( \\\\\)$/\1$sha256\2/" \
     -e "s/^\( *size    \)[0-9]*$/\1$size/" \
