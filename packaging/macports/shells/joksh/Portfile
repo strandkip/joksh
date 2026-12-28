@@ -6,11 +6,11 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        strandkip joksh 1.0 joksh-
+github.setup        strandkip joksh 1.1 joksh-
 revision            0
-checksums           rmd160  bd81194e4d18db46c19b4b1ab63b95eb3d3dca05 \
-                    sha256  d325895b2dbb7b90a39dd1dc43253cc586b22e90fd2702021d56c0c6a16f0dd4 \
-                    size    334499
+checksums           rmd160  b5a65290ba74d0ddb249358b5d53b8c7969ed9eb \
+                    sha256  7aefa7495a6f80a2b51c82bb3fb94ab324437ad5f6a8cf14083e639bf6d98ec9 \
+                    size    337726
 
 github.tarball_from releases
 
