@@ -24,9 +24,10 @@ The OpenBSD developers have said that they cannot accept code written by AI:
 its copyright status is unclear, so whoever submits it cannot grant OpenBSD
 the licence it needs. That is a fair position, and joksh does not try to argue
 with it. The multiline feature is several hundred lines written mostly by
-Claude, so it lives here instead. The smaller bug fixes found along the way are
-being offered to OpenBSD on the tech@ mailing list, where OpenBSD can take them
-or leave them; joksh carries them either way.
+Claude, so it lives here instead. Some of the smaller bug fixes found along the
+way were sent to OpenBSD's tech@ mailing list in November 2026. joksh does not
+expect them to be taken, and no more are being offered: joksh carries its fixes
+itself, for as long as they are needed.
 
 Using it
 --------
@@ -86,26 +87,26 @@ Everything else is oksh 7.9 as released. In the order of the commits on
 | Change | By | Upstream |
 | --- | --- | --- |
 | Import OpenBSD's line editing tests, and run them from `make test` | Claude | joksh only |
-| Fix emacs and vi mode using the wrong terminal width after a resize | Kirill A. Korinsky | [Kirill's ksh branch](https://github.com/catap/openbsd-src/commits/ksh); not in OpenBSD as of November 2026 |
-| Fix emacs mode's UTF-8 display | Kirill A. Korinsky | as above |
-| Fix vi mode's UTF-8 window display | Kirill A. Korinsky | as above |
+| Fix emacs and vi mode using the wrong terminal width after a resize | Kirill A. Korinsky | in OpenBSD since 9 December 2026 ([fdb6235](https://github.com/openbsd/src/commit/fdb6235)) |
+| Fix emacs mode's UTF-8 display | Kirill A. Korinsky | in OpenBSD since 9 December 2026 ([76f5ada](https://github.com/openbsd/src/commit/76f5ada)) |
+| Fix vi mode's UTF-8 window display | Kirill A. Korinsky | in OpenBSD since 9 December 2026 ([5ea383f](https://github.com/openbsd/src/commit/5ea383f)) |
 | Don't count newlines and tabs twice in the prompt width | Joe Abley | sent to tech@, November 2026 |
 | Keep the vi cursor inside the line at UTF-8 continuation bytes | Joe Abley | sent to tech@, November 2026 |
 | Count a prompt's width in columns, not bytes | Joe Abley | sent to tech@, November 2026 |
 | Don't let vi `cw` on an empty line read before the line buffer | Joe Abley | sent to tech@, November 2026 |
 | Make vi mode's window buffers big enough for stray UTF-8 bytes | Claude | the part of a tech@ fix that Kirill's does not cover |
 | Let emacs `^]` and `^[^]` search for a UTF-8 character | Joe Abley | sent to tech@, November 2026 |
-| Clear the emacs mark when a history line replaces the buffer | Claude | not yet offered |
-| Let vi `f`, `F`, `t`, `T` and `r` act on a whole UTF-8 character | Claude | not yet offered |
-| Don't complete a command from a word with a control character, which could run a command | Claude | not yet offered |
-| Start every vi search with an empty pattern on a saved line | Claude | not yet offered |
-| Don't let emacs yank-pop go back past a yank that did not fit | Claude | not yet offered |
+| Clear the emacs mark when a history line replaces the buffer | Claude | not offered |
+| Let vi `f`, `F`, `t`, `T` and `r` act on a whole UTF-8 character | Claude | not offered |
+| Don't complete a command from a word with a control character, which could run a command | Claude | not offered |
+| Start every vi search with an empty pattern on a saved line | Claude | not offered; OpenBSD fixed part of it on 27 December 2026 ([22854d6](https://github.com/openbsd/src/commit/22854d6)) |
+| Don't let emacs yank-pop go back past a yank that did not fit | Claude | not offered |
 | The `multiline` option, for vi and emacs mode | Claude | joksh only |
 | The name joksh, `$JOKSH_VERSION`, this README and the manual's history | Claude | joksh only |
 
 Each commit message explains its change, and most fixes come with a test that
 fails without them. The bug fixes come first, directly on top of oksh, so that
-each can be dropped once oksh has it from OpenBSD.
+each can be dropped if oksh gets it, or a fix like it, from OpenBSD.
 
 How joksh follows oksh
 ----------------------
@@ -146,8 +147,10 @@ Reporting problems
 ------------------
 
 Please report problems with joksh as issues on
-[ableyjoe/joksh](https://github.com/ableyjoe/joksh), not to oksh or OpenBSD,
-unless you can show them with a stock oksh or OpenBSD ksh too.
+[strandkip/joksh](https://github.com/strandkip/joksh/issues), or by e-mail to
+jabley@strandkip.nl, not to oksh or OpenBSD, unless you can show them with a
+stock oksh or OpenBSD ksh too. Pull requests and suggestions are welcome in the
+same places.
 
 Thanks
 ------
@@ -167,7 +170,7 @@ joksh stands on a great deal of other people's work:
   OpenBSD ksh, which joksh is built on; see `README.oksh` for its own README,
   with the systems and compilers it is known to work with.
 * **Kirill A. Korinsky**, whose ksh fixes joksh carries from
-  [his branch](https://github.com/catap/openbsd-src/commits/ksh).
+  his work on OpenBSD's.
 
 Licence
 -------

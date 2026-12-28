@@ -17,13 +17,12 @@ The people, and the rules that follow from them
   came from.
 * Joe is happy with *BSD and less so with GitHub: when he has to do
   something on GitHub, spell out each click.
-* Nothing goes upstream without Joe. OpenBSD's developers have said they
-  cannot accept code written by AI, so the multiline feature is never
-  offered to OpenBSD, and small fixes are offered only by Joe, as plain
-  diffs to tech@openbsd.org that apply with `patch -p0` in `/usr/src`.
-  Never open a pull request against openbsd/src or ibara/oksh. If an
-  `openbsd-contribution` skill is available, load it before any work
-  meant for upstream.
+* Nothing goes upstream. OpenBSD's developers have said they cannot
+  accept code written by AI, and Joe does not expect them to take any of
+  joksh's fixes, so neither patches nor reports are sent to
+  tech@openbsd.org any more (Joe, 28 December 2026): joksh carries its
+  fixes for good. Never open a pull request against openbsd/src or
+  ibara/oksh.
 * Writing, in prose, comments and commit messages alike: one space after
   a full stop, never two; English plurals, not Latin ones; plain ASCII in
   commit messages, wrapped at 72 columns. In scripts, no perl: use POSIX
@@ -63,7 +62,7 @@ Branches and history
 
   in a spare worktree, on a machine that is otherwise idle (see the
   timing note under Testing).
-* Remotes: `origin` is github.com/ableyjoe/joksh; add `oksh` as
+* Remotes: `origin` is github.com/strandkip/joksh; add `oksh` as
   https://github.com/ibara/oksh to follow upstream.
 
 Layout
@@ -95,7 +94,7 @@ upstream status, such as:
 [joksh: from https://github.com/catap/openbsd-src/commit/7a566dc1d484;
 the same change, with paths moved to suit oksh's flat layout.]
 
-[joksh: not yet offered upstream when joksh was put together.]
+[joksh: not offered upstream.]
 ```
 
 When a fix is added or dropped, or its upstream status changes, update
@@ -120,6 +119,12 @@ Building and testing
 * ASan and UBSan:
   `CC=clang CFLAGS="-g -O1 -fsanitize=address,undefined -fno-sanitize=shift-base -fno-omit-frame-pointer" LDFLAGS="-fsanitize=address,undefined" ./configure`,
   then `make` and `ASAN_OPTIONS=detect_leaks=0 make test`.
+* `.github/workflows/test.yml` builds and tests every push to `main` and
+  every pull request, on Linux with gcc and clang, on Linux under ASan
+  and UBSan, and on macOS. GitHub has no hosted OpenBSD runners.
+* Lumo does not review joksh's pull requests, unlike those of the other
+  Strandkip repositories: too much of the code is upstream's (Joe,
+  December 2026).
 * Also: `mandoc -Tlint joksh.1 ksh.1`, `clang --analyze` on the editors,
   each against `vendor`.
 
