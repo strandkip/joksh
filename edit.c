@@ -42,6 +42,7 @@ void check_sigwinch(void);
 void (*x_resize_cb)(void);	/* callback for resize during edit */
 
 static int	x_file_glob(int, const char *, int, char ***, int);
+static char	**x_glob_words(char *);
 static char	*x_tilde_expand(const char *);
 static int	x_tilde_is_dir(const char *, int);
 static int	x_tilde_glob(const char *, int, char ***);
@@ -587,8 +588,6 @@ x_file_glob(int flags, const char *str, int slen, char ***wordsp,
 	char *toglob;
 	char **words;
 	int nwords;
-	XPtrV w;
-	struct source *s, *sold;
 	struct tbl *tp;
 	char *tilde = NULL;
 	char *tilde_expanded = NULL;
@@ -622,22 +621,11 @@ x_file_glob(int flags, const char *str, int slen, char ***wordsp,
 	/*
 	 * Convert "foo*" (toglob) to an array of strings (words)
 	 */
-	sold = source;
-	s = pushs(SWSTR, ATEMP);
-	s->start = s->str = toglob;
-	source = s;
-	if (yylex(ONEWORD|UNESCAPE) != LWORD) {
-		source = sold;
-		internal_warningf("%s: substitute error", __func__);
+	if ((words = x_glob_words(toglob)) == NULL) {
 		afree(toglob, ATEMP);
 		nwords = 0;
 		goto done;
 	}
-	source = sold;
-	XPinit(w, 32);
-	expand(yylval.cp, &w, DOGLOB|DOTILDE|DOMARKDIRS);
-	XPput(w, NULL);
-	words = (char **) XPclose(w);
 
 	for (nwords = 0; words[nwords]; nwords++)
 		;
@@ -686,6 +674,63 @@ done:
 		afree(tilde_expanded, ATEMP);
 
 	return nwords;
+}
+
+/*
+ * Expand the word in str, as typed, to a list of words ended by NULL.
+ * Return NULL if it cannot be parsed or expanded, as when it has "${" and
+ * no "}". The shell would print an error and go back to its main loop for
+ * that, losing the line being edited, so catch the error and discard what
+ * it has to say.
+ */
+static char **
+x_glob_words(char *str)
+{
+	char errbuf[128];
+	char **volatile words = NULL;
+	char **wp;
+	int i, n, oerrexit, oexstat;
+	struct shf oshl_out;
+	struct source *s, *sold;
+	Area *saved_atemp;
+	XPtrV w;
+
+	sold = source;
+	oexstat = exstat;
+	/* unwind() would leave the shell for an error under set -e. */
+	oerrexit = Flag(FERREXIT);
+	Flag(FERREXIT) = 0;
+	oshl_out = *shl_out;
+	shf_sopen(errbuf, sizeof(errbuf), SHF_WR, shl_out);
+
+	saved_atemp = ATEMP;
+	newenv(E_ERRH);
+	if ((i = sigsetjmp(genv->jbuf, 0)) == 0) {
+		s = pushs(SWSTR, ATEMP);
+		s->start = s->str = str;
+		source = s;
+		if (yylex(ONEWORD|UNESCAPE) == LWORD) {
+			source = sold;
+			XPinit(w, 32);
+			expand(yylval.cp, &w, DOGLOB|DOTILDE|DOMARKDIRS);
+			n = XPsize(w);
+			wp = areallocarray(NULL, n + 1, sizeof(*wp),
+			    saved_atemp);
+			wp[n] = NULL;
+			while (n-- > 0)
+				wp[n] = str_save(XPptrv(w)[n], saved_atemp);
+			words = wp;
+		}
+	}
+	source = sold;
+	quitenv(NULL);
+
+	*shl_out = oshl_out;
+	Flag(FERREXIT) = oerrexit;
+	if (i != 0 && i != LERROR)
+		unwind(i);
+	exstat = oexstat;
+	return words;
 }
 
 static void
