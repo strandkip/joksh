@@ -432,6 +432,9 @@ testseq "$(rep 40 y)\0001\0013\0020\0001\0031\0033y" \
 rm -f $HISTFILE
 HISTFILE=
 
+# joksh: configure found no curses, so there is no multi-line display.
+grep -q '^#define NO_CURSES' ../../pconfig.h && exit 0
+
 # set -o multiline: Long lines continue on the following screen lines, as
 # in vi mode. The terminal is 80 columns wide. The xterm terminfo entry
 # has automatic margins, cursor up (\E[A) and clear to end of screen (\E[J).

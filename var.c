@@ -1243,6 +1243,7 @@ set_array(const char *var, int reset, char **vals)
 void
 initcurses(void)
 {
+#ifndef NO_CURSES
 	struct tbl *vp = global("TERM");
 	int ret;
 
@@ -1251,5 +1252,6 @@ initcurses(void)
 		    shl_out->fd, &ret) == ERR)
 			del_curterm(cur_term);
 	}
+#endif
 }
 #endif /* SMALL */

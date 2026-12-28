@@ -1232,14 +1232,14 @@ if [ $curses -eq 1 ] ; then
       else
 	echo "#define NO_CURSES" >> pconfig.h
 	echo "not found"
-	echo "joksh will be built without screen clearing support"
+	echo "joksh will be built without screen clearing support or multiline"
       fi
     fi
   fi
 else
   echo "#define NO_CURSES" >> pconfig.h
   echo "disabled by user"
-  echo "joksh will be built without screen clearing support"
+  echo "joksh will be built without screen clearing support or multiline"
 fi
 
 printf "checking for issetugid... "
