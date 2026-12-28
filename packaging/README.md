@@ -33,7 +33,7 @@ Making a release
 3. Commit the changes in `packaging/` ("packaging: joksh 1.1") and push
    `main`.
 4. Make the release on GitHub, from that commit:
-   1. Go to https://github.com/ableyjoe/joksh/releases and click **Draft
+   1. Go to https://github.com/strandkip/joksh/releases and click **Draft
       a new release**.
    2. Click **Choose a tag**, type `joksh-VERSION`, and click **Create new
       tag: joksh-VERSION on publish**.
@@ -46,7 +46,7 @@ Making a release
    6. Click **Publish release**.
 
 Both ports fetch the tarball from the release, at
-https://github.com/ableyjoe/joksh/releases/download/joksh-VERSION/joksh-VERSION.tar.gz,
+https://github.com/strandkip/joksh/releases/download/joksh-VERSION/joksh-VERSION.tar.gz,
 so build them only once the release is published.
 
 MacPorts

@@ -6,7 +6,7 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        ableyjoe joksh 1.0 joksh-
+github.setup        strandkip joksh 1.0 joksh-
 revision            0
 checksums           rmd160  bd81194e4d18db46c19b4b1ab63b95eb3d3dca05 \
                     sha256  d325895b2dbb7b90a39dd1dc43253cc586b22e90fd2702021d56c0c6a16f0dd4 \
