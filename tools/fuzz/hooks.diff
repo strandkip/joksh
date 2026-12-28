@@ -221,9 +221,21 @@
  	return (int) (unsigned char) c;
  }
  
+@@ -1422,6 +1517,11 @@
+ {
+ 	int	best, bestpos, bestrow, down, i, p, pos, row, w;
+ 
++#ifdef KSH_FUZZ
++	/* For comparing the editing with multiline on and off. */
++	if (getenv("KSH_FUZZ_NOROWS") != NULL)
++		return -1;
++#endif
+ 	if (!x_ml_on || x_ml_held || *np == 0)
+ 		return -1;
+ 	if (ml_goal < 0)
 --- a/edit.h
 +++ b/edit.h
-@@ -67,6 +67,11 @@
+@@ -68,6 +68,11 @@
  void	x_ml_top(void);
  void	x_ml_finish(void);
  #endif
@@ -237,7 +249,7 @@
  void	x_init_emacs(void);
 --- a/emacs.c
 +++ b/emacs.c
-@@ -159,6 +159,15 @@
+@@ -160,6 +160,15 @@
  static int	emacs_cells(int, int, char *);
  static void	emacs_refresh(void);
  #endif
@@ -253,7 +265,7 @@
  
  /* proto's for keybindings */
  static int	x_abort(int);
-@@ -350,10 +359,21 @@
+@@ -355,10 +364,21 @@
  		emacs_refresh();
  #endif
  		x_flush();
@@ -287,7 +299,7 @@
  
  #include "sh.h"
  #include "edit.h"
-@@ -222,6 +225,9 @@
+@@ -223,6 +226,9 @@
  	vi_reset(buf, len > LINE ? LINE : len);
  	vi_pprompt(1);
  	x_flush();
@@ -297,7 +309,7 @@
  	while (1) {
  		if (macro.p) {
  			c = (unsigned char)*macro.p++;
-@@ -2352,6 +2358,14 @@
+@@ -2377,6 +2383,14 @@
  	return len;
  }
  

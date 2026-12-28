@@ -2,12 +2,18 @@ Fuzzing the line editors
 ========================
 
 `mlfuzz.py` types random keys at joksh's vi and emacs line editors, in a
-pseudo terminal, with `multiline` on and off, and checks three things:
+pseudo terminal, with `multiline` on and off, and checks four things:
 
 * **crash**: a sanitizer report, a death, or no answer for 10 seconds;
 * **same**: with `multiline` on and off, every editor state the shell
   reports and every line it returns must be the same, as the option may
-  change what is drawn but never what is edited;
+  change what is drawn but not what is edited. The exception is moving by
+  rows with `j`, `k` and the arrows, so half the cases turn that off, and
+  only those are compared;
+* **rows**: in the other half, each of those keys must put the cursor on
+  the row next to it, in the column nearest the one it started from, and
+  leave the line only from its first or last row. This is checked only
+  when the keys just before show that no count or command is pending;
 * **screen**: with `multiline` on, after each key, a terminal emulator
   ([pyte](https://github.com/selectel/pyte)) must show the prompt and the
   line wrapped at the screen width, nothing after them, the cursor where

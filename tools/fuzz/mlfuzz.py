@@ -3,12 +3,15 @@
 mlfuzz: fuzz ksh's line editors, with and without the multiline option.
 
 Runs a test build of ksh (KSH_FUZZ hooks, ASan and UBSan, alloc() headers
-poisoned) in a pty and types random keys at it in vi or emacs mode.  Three
+poisoned) in a pty and types random keys at it in vi or emacs mode.  Four
 oracles:
 
   crash   the sanitizers' logs, a death, or no answer for too long
-  same    the editing must be the same with multiline on and off: every
-          state ksh reports and every line it returns
+  same    the editing must be the same with multiline on and off, less
+          moving by rows, which is turned off in the cases that check
+          this: every state ksh reports and every line it returns
+  rows    in the other cases, j, k and the up and down arrows must put the
+          cursor on the row next to it, in the nearest column
   screen  with multiline on, after every key, a terminal emulator's screen
           must show the prompt and the buffer, wrapped at the width, with
           nothing after them, and the cursor where the editor says; and
@@ -83,6 +86,8 @@ COMMANDS = ['fuzzcmd', 'fuzzcommand-with-a-long-name', 'fz']
 
 TEXT = ('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
         '      -_./=,:;+%*()[]{}<>?~"\'#$|\\&')
+UP = {'vi': ['k'], 'emacs': ['\x1b[A', '\x1bOA']}
+DOWN = {'vi': ['j'], 'emacs': ['\x1b[B', '\x1bOB']}
 UTF8 = ['é', 'ß', 'ñ', '€', 'ǅ', 'ü', 'Ω',
         'ж']
 ESC = '\x1b'
@@ -180,6 +185,7 @@ def gen_case(r):
     case = dict(mode=mode, cols=cols, rows=rows,
                 term=r.choice(['xterm', 'xterm', 'vt100']),
                 prompt=r.randrange(len(PROMPTS)), opts=opts,
+                rows_on=r.random() < 0.5,
                 lines=[], resize={})
     keyfn = vi_key if mode == 'vi' else emacs_key
     for li in range(r.randrange(2, 12)):
@@ -193,6 +199,15 @@ def gen_case(r):
                         keys.append(r.choice(UTF8))
                     else:
                         keys.append(r.choice(TEXT))
+            elif case['rows_on'] and r.random() < 0.3:
+                # Something plain, so that check_row() knows what is
+                # pending, then moves by rows.
+                keys.append(r.choice(TEXT[:52]))
+                if mode == 'vi':
+                    keys.append(ESC)
+                for _ in range(r.randrange(1, 6)):
+                    keys.append(r.choice((UP if r.random() < 0.6 else DOWN)
+                                         [mode]))
             else:
                 keys.append(keyfn(r))
         case['lines'].append(keys)
@@ -373,6 +388,10 @@ class Session:
         self.pending_seen = 0
         self.grace = 0
         self.resized = False
+        self.prev = None	# the state before the last key
+        self.ready = False	# no count, command or literal is pending
+        self.typed = False	# the last key was a letter, in vi mode
+        self.goal = None	# the column that moves by rows keep to
 
     # -- process
     def start(self):
@@ -403,6 +422,8 @@ class Session:
                    + self.asandir + '/asan',
                    UBSAN_OPTIONS='print_stacktrace=1:halt_on_error=1:'
                    'log_path=' + self.asandir + '/ubsan')
+        if not c.get('rows_on'):
+            env['KSH_FUZZ_NOROWS'] = '1'
         self.m, s = os.openpty()
         self.setsize(c['cols'], c['rows'], fd=s)
         self.screen = Screen(c['cols'], c['rows'])
@@ -547,10 +568,82 @@ class Session:
                 self.findings.append(dict(kind='screen', key=self.keyno,
                                           keys=keys, why=why,
                                           screen=self.picture(d)))
+            why = self.check_row(d, keys)
+            if why:
+                self.findings.append(dict(kind='rows', key=self.keyno,
+                                          keys=keys, why=why,
+                                          screen=self.picture(d)))
         if self.verbose:
             print(repr(keys), d['tag'], d['extra'], 'on=%d held=%d' % (
                 d['on'], d['held']), d['cursor'], d['buf'])
             print(self.picture(d))
+
+    # -- the rows oracle
+    def check_row(self, d, keys):
+        prev, self.prev = self.prev, d
+        mode = self.case['mode']
+        up = keys in UP[mode]
+        if not (up or keys in DOWN[mode]) or not self.ready:
+            # Whether the editor has nothing pending now: after a letter
+            # that went into the line, and in vi mode ESC after that.
+            text = (len(keys) == 1 and keys in TEXT[:52] and
+                    prev is not None and d['tag'] in 'EV' and
+                    prev['tag'] == d['tag'] and
+                    d['len'] == prev['len'] + 1 and
+                    d['cursor'] == prev['cursor'] + 1 and
+                    d['buf'][prev['cursor']] == ord(keys))
+            if mode == 'vi':
+                self.ready = (keys == ESC and self.typed and
+                              d['tag'] == 'V' and d['extra'] == 0)
+                self.typed = text and d['extra'] != 0
+            else:
+                self.ready = text
+            self.goal = None
+            return None
+        self.typed = False
+        cols = d['cols']
+        same = d['buf'] == prev['buf']
+        if (not self.case.get('rows_on') or not prev['on'] or prev['held'] or
+                prev['cols'] != cols or d['tag'] not in 'EV'):
+            self.ready = False
+            return None
+        show8 = 'vi-show8' in self.case['opts']
+        pw = len(PROMPTS[self.case['prompt']][1])
+        _, first, ncell, eol, valid = layout(prev['buf'], mode, show8, pw)
+        if not valid:
+            self.ready = False
+            return None
+        # Where the cursor is shown for each byte it can be on.
+        shown = {i: p + (n - 1 if mode == 'vi' else 0)
+                 for i, (p, n) in enumerate(zip(first, ncell)) if n > 0}
+        if mode == 'emacs' or not shown:
+            shown[len(first)] = eol
+        cur = prev['cursor']
+        if cur not in shown:
+            self.ready = False
+            return 'cursor on byte %d, inside a character' % cur
+        row, col = divmod(shown[cur], cols)
+        if self.goal is None:
+            self.goal = col
+        ahead = [p // cols for p in shown.values()
+                 if (p // cols < row if up else p // cols > row)]
+        self.stats['rows'] = self.stats.get('rows', 0) + 1
+        if not ahead:
+            # On into the history, or a beep if there is no more of it.
+            self.goal = None
+            if same and d['cursor'] not in (cur, 0, len(first)):
+                return 'moved to byte %d from the edge' % d['cursor']
+            return None
+        want = max(ahead) if up else min(ahead)
+        there = {i: abs(p % cols - self.goal) for i, p in shown.items()
+                 if p // cols == want}
+        ok = [i for i in there if there[i] == min(there.values())]
+        if not same:
+            return 'left the line with rows to go'
+        if d['cursor'] not in ok:
+            return 'moved to byte %d, not %s' % (
+                d['cursor'], ' or '.join(str(i) for i in ok))
+        return None
 
     def picture(self, d):
         cx, cy = self.screen.cursor.x, self.screen.cursor.y
@@ -752,7 +845,8 @@ def test_case(ksh, case, work):
     on_t, on_f, stats = run_one(ksh, case, True, work)
     off_t, off_f, _ = run_one(ksh, case, False, work)
     findings = on_f + [dict(f, ml='off') for f in off_f]
-    if not any(f['kind'] in ('crash', 'hang') for f in findings):
+    if not case.get('rows_on') and \
+            not any(f['kind'] in ('crash', 'hang') for f in findings):
         why = compare(on_t, off_t)
         if why:
             findings.append(dict(kind='same', why=why))
@@ -766,7 +860,7 @@ def signature(case, f):
                   f.get('log', '').splitlines() if ' in ' in l and '#' in l]
         why = re.sub(r'0x[0-9a-f]+|\d+', '_', f.get('log', '').split(
             'ERROR: ')[-1].split(' on ')[0][:60]) + ' ' + ' '.join(frames[:3])
-    elif f['kind'] == 'screen':
+    elif f['kind'] in ('screen', 'rows'):
         why = re.sub(r"'.*?'|\d+", '_', why)[:50]
     elif f['kind'] == 'same':
         why = 'same'
@@ -822,6 +916,7 @@ def cmd_run(a):
     print('screen checks: %(checked)d done; skipped: %(skipped_size)d size, '
           '%(invalid)d invalid UTF-8, %(held)d held, %(off)d display off, '
           '%(resize)d after a resize' % total)
+    print('moves by rows checked: %d' % total.get('rows', 0))
     for sig, n in sorted(seen.items(), key=lambda x: -x[1]):
         print('%6d  %s' % (n, sig))
 
