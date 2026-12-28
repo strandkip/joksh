@@ -404,7 +404,7 @@ testseq "a\0342\0206\0222b" " # a$ED\0342\0206\0222b"
 testseq "${a76}ab\0022" " # $t77 \rb\r\r\n # ${a76}ab$ED"
 
 # History: Lines of different lengths in turn.
-testseq "#${a76}ab\n#x\n\0033kkj" \
+testseq "#${a76}ab\n#x\n\0033kk+" \
     " # #$ED$a76 \rab\r\r\n # #${ED}x\r\r\n # #x$ED\b\b#${a76}ab $UP#x$ED\b\b"
 
 # The width of the last line of the prompt, after a carriage return.
@@ -518,6 +518,27 @@ PROMPT=$(echo '\0001\0007\0001 # ')
 testseq "${a76}ab" "\0001\0007\0001 # $t77 \rb"
 PS1=' # '
 PROMPT=
+
+# j and k move between the rows of a line, keeping to the column they
+# start from across a row too short for it, and go on to the history from
+# the last row and the first. - and + go there from any row. A count the
+# rows and the history cannot meet moves nothing.
+l3=$(rep 170 a)					# a line of three rows
+r3="$t77 \r$(rep 80 a) \r$(rep 13 a)"		# and as it is typed
+testseq "$l3\0033k" " # $r3\b$UP"
+testseq "$l3\0033kk" " # $r3\b$UP$UP"
+testseq "$l3\00332k" " # $r3\b$UP$UP"
+testseq "$l3\0033kkjj" " # $r3\b$UP$UP\r\n\r\0033[12C\r\n\r\0033[12C"
+testseq "$l3\0033k30ljk" \
+    " # $r3\b$UP\0033[30C\r\n\r\0033[12C\0033[30C$UP"
+testseq "$l3\00334k" " # $r3\b\a"
+testseq "$l3\0033j" " # $r3\b\a"
+testseq "#h\n$l3\0033kkk" \
+    " # #${ED}h\r\r\n # $r3\b$UP$UP\r\0033[3C#h$ED\b\b"
+testseq "#h\n$l3\00333k" \
+    " # #${ED}h\r\r\n # $r3\b\r\0033[3C$UP$UP#h$ED\b\b"
+testseq "#h\n$l3\0033-" \
+    " # #${ED}h\r\r\n # $r3\b\r\0033[3C$UP$UP#h$ED\b\b"
 
 # The height of the screen is not known.
 EDITFLAGS="-l 0"

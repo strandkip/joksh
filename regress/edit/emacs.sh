@@ -515,6 +515,21 @@ EDITFLAGS="-l 0"
 testseq "${a76}ab" " # $t77 \rb"
 EDITFLAGS=
 
+# The up and down arrows move between the rows of a line, and go on to the
+# history from the first row and the last. ^P goes there from any row.
+l3=$(rep 170 a)					# a line of three rows
+r3="$t77 \r$(rep 80 a) \r$(rep 13 a)"		# and as it is typed
+testseq "$l3\0033[A" " # $r3$UP"
+testseq "$l3\00332\0033OA" " # $r3$UP$UP"
+testseq "$l3\00333\0033[A" " # $r3\a"
+testseq "$l3\0033[B" " # $r3\a"
+testseq "$l3\0033[A\0033[A\0033[B\0033OB" \
+    " # $r3$UP$UP\r\n\r\0033[13C\r\n\r\0033[13C"
+testseq "#h\n$l3\0033[A\0033[A\0033[A" \
+    " # #${ED}h\r\n # $r3$UP$UP\r\0033[3C#h$ED"
+testseq "#h\n$l3\0020" \
+    " # #${ED}h\r\n # $r3\r\0033[3C$UP$UP#h$ED"
+
 # A prompt wider than the screen is not truncated, and the line follows
 # one that fills its line.
 PS1="$(rep 85 p) # "

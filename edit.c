@@ -1282,6 +1282,8 @@ static int	ml_pos;			/* position of the cursor */
 static int	ml_eol;			/* position of the end of line */
 static int	ml_olen;		/* length of the line on display */
 static int	ml_stale;		/* old text may follow the line */
+static int	ml_goal;		/* column x_ml_row() keeps to, or -1 */
+static int	ml_goalcur;		/* byte x_ml_row() left the cursor on */
 static char	ml_obuf[LINE];		/* copy of the line on display */
 
 static int	ml_width(int, int);
@@ -1334,6 +1336,7 @@ x_ml_start(void)
 	ml_pos = ml_eol = ml_pw;
 	ml_olen = 0;
 	ml_stale = 1;
+	ml_goal = -1;
 	ml_fixwrap();
 }
 
@@ -1372,6 +1375,8 @@ x_ml_refresh(const char *buf, int len, int cursor, int leftside)
 	for (first = 0; first < len && first < ml_olen; first++)
 		if (buf[first] != ml_obuf[first])
 			break;
+	if (first < len || first < ml_olen || cursor != ml_goalcur)
+		ml_goal = -1;
 	if (first < len || first < ml_olen) {
 		/* Redraw from the start of the changed character. */
 		while (first > 0 && ((first < len && ml_cont(buf[first])) ||
@@ -1401,6 +1406,62 @@ x_ml_refresh(const char *buf, int len, int cursor, int leftside)
 	}
 	ml_move(buf, len, pos);
 	return 1;
+}
+
+/*
+ * Find where the cursor goes when it moves *np rows down the line on
+ * display, or up if *np is negative, as near as it can to the column it
+ * is in. Moves that follow one another keep to the column the first one
+ * started from, across rows too short to have it. The cursor may go no
+ * further than byte end; leftside is as for x_ml_refresh(). Return the
+ * byte to put the cursor on, and set *np to the moves that are left when
+ * the line has no more rows: all of them if the display is not in use.
+ */
+int
+x_ml_row(int *np, int end, int leftside)
+{
+	int	best, bestpos, bestrow, down, i, p, pos, row, w;
+
+	if (!x_ml_on || x_ml_held || *np == 0)
+		return -1;
+	if (ml_goal < 0)
+		ml_goal = ml_pos % ml_cols;
+	down = *np > 0;
+	row = ml_pos / ml_cols;
+	ml_goalcur = -1;
+	while (*np != 0) {
+		best = -1;
+		bestpos = bestrow = 0;
+		pos = ml_pw;
+		for (i = 0; i <= end; i++, pos += w) {
+			w = 0;
+			if (i < ml_olen) {
+				w = ml_width((unsigned char)ml_obuf[i], pos);
+				if (w == 0)
+					continue;
+			}
+			/* Where the cursor is shown when it is on byte i. */
+			p = leftside || w == 0 ? pos : pos + w - 1;
+			if (down ? p / ml_cols <= row : p / ml_cols >= row)
+				continue;
+			/* The nearest row, and in it the nearest column. */
+			if (best >= 0 && p / ml_cols != bestrow && down)
+				break;
+			if (best < 0 || p / ml_cols != bestrow ||
+			    abs(p % ml_cols - ml_goal) <
+			    abs(bestpos % ml_cols - ml_goal)) {
+				best = i;
+				bestpos = p;
+				bestrow = p / ml_cols;
+			}
+		}
+		if (best < 0)
+			break;
+		row = bestrow;
+		ml_goalcur = best;
+		*np += down ? -1 : 1;
+	}
+	return ml_goalcur;
 }
 
 /*

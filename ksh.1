@@ -2830,8 +2830,8 @@ The following default bindings show how the arrow keys
 on an ANSI terminal or xterm are bound
 (of course some escape sequences won't work out quite this nicely):
 .Bd -literal -offset indent
-bind '^[[A'=up-history
-bind '^[[B'=down-history
+bind '^[[A'=up-line-or-history
+bind '^[[B'=down-line-or-history
 bind '^[[C'=forward-char
 bind '^[[D'=backward-char
 .Ed
@@ -3659,6 +3659,13 @@ above the new one.
 .Ic multiline
 does not suit a terminal set to show characters of ambiguous width, such as
 accented letters, as two columns.
+.Pp
+On a line that takes up several lines of the screen,
+.Ic j
+and
+.Ic k
+in vi mode, and the down and up arrow keys in emacs mode, move the cursor from
+one to the next, and go on to the history from the last and the first.
 .It Ic nohup
 Do not kill running jobs with a
 .Dv SIGHUP
@@ -4832,6 +4839,20 @@ is not useful until either
 or
 .Ic up-history
 has been performed.
+.It Xo down-line-or-history:
+.Op Ar n
+.Xc
+With the
+.Ic multiline
+option, moves the cursor down
+.Ar n
+lines of the screen, keeping to the same column if it can.
+Moves past the last line that the input line takes up scroll the history buffer
+forward, as
+.Ic down-history
+does.
+Without the option, this is the same as
+.Ic down-history .
 .It Xo downcase-word:
 .Op Ar n
 .No ^[L , ^[l
@@ -4976,6 +4997,20 @@ character to the right.
 Scrolls the history buffer backward
 .Ar n
 lines (earlier).
+.It Xo up-line-or-history:
+.Op Ar n
+.Xc
+With the
+.Ic multiline
+option, moves the cursor up
+.Ar n
+lines of the screen, keeping to the same column if it can.
+Moves past the first line that the input line takes up scroll the history
+buffer backward, as
+.Ic up-history
+does.
+Without the option, this is the same as
+.Ic up-history .
 .It Xo upcase-word:
 .Op Ar n
 .No ^[U , ^[u
@@ -5353,6 +5388,11 @@ Inter-line movement commands:
 Move to the
 .Ar n Ns th
 next line in the history.
+With the
+.Ic multiline
+option,
+.Ic j
+first moves down the lines of the screen that the input line takes up.
 .It Xo
 .Oo Ar n Oc Ns k ,
 .Oo Ar n Oc Ns - ,
@@ -5362,6 +5402,11 @@ next line in the history.
 Move to the
 .Ar n Ns th
 previous line in the history.
+With the
+.Ic multiline
+option,
+.Ic k
+first moves up the lines of the screen that the input line takes up.
 .It Xo
 .Oo Ar n Oc Ns G
 .Xc
