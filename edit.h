@@ -63,6 +63,7 @@ extern int x_ml_held;
 void	x_ml_init(int (*)(int, int, char *));
 void	x_ml_start(void);
 int	x_ml_refresh(const char *, int, int, int);
+int	x_ml_row(int *, int, int);
 void	x_ml_below(void);
 void	x_ml_top(void);
 void	x_ml_finish(void);

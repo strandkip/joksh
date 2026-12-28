@@ -185,6 +185,12 @@ brief:
   time, waits until it is whole. These guards exist because the display
   moves the cursor up rows it believes it drew; if it is wrong about a
   width, it can clear the output above the prompt.
+* `x_ml_row()` finds where a move of so many rows up or down puts the
+  cursor, in the line on display, and says how many of the moves the line
+  has no rows for. `vi_row()` and emacs's `x_row()` move the cursor if
+  none are left, and otherwise leave it and go that far into the history.
+  The column that moves keep to (`ml_goal`) is forgotten by the first
+  refresh that finds the line changed or the cursor elsewhere.
 * On a change of width, Kirill's resize callbacks call `x_ml_top()`,
   which goes up the fewer of the rows the cursor is down at the old and
   the new width, since some terminals re-wrap old lines and some do not,

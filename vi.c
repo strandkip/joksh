@@ -66,6 +66,7 @@ static int	Forwword(int);
 static int	Backword(int);
 static int	Endword(int);
 static int	grabhist(int, int);
+static int	vi_row(int);
 static int	grabsearch(int, int, int, char *);
 static void	do_clear_screen(void);
 static void	redraw_line(int, int);
@@ -941,6 +942,9 @@ vi_cmd(int argcnt, const char *cmd)
 			break;
 
 		case 'j':
+			if ((argcnt = vi_row(argcnt)) == 0)
+				break;
+			/* FALLTHROUGH */
 		case '+':
 		case CTRL('n'):
 			if (grabhist(modified, hnum + argcnt) < 0)
@@ -952,6 +956,9 @@ vi_cmd(int argcnt, const char *cmd)
 			break;
 
 		case 'k':
+			if ((argcnt = -vi_row(-argcnt)) == 0)
+				break;
+			/* FALLTHROUGH */
 		case '-':
 		case CTRL('p'):
 			if (grabhist(modified, hnum - argcnt) < 0)
@@ -1742,6 +1749,24 @@ Endword(int argcnt)
 			ncursor++;
 	}
 	return ncursor;
+}
+
+/*
+ * Move n rows down a line that the multi-line display shows on several,
+ * or up if n is negative. If the line has too few, leave the cursor alone
+ * and return how many moves are left, for the history.
+ */
+static int
+vi_row(int n)
+{
+#ifndef SMALL
+	int	cur;
+
+	cur = x_ml_row(&n, es->linelen > 0 ? es->linelen - 1 : 0, 0);
+	if (n == 0)
+		es->cursor = cur;
+#endif
+	return n;
 }
 
 static int

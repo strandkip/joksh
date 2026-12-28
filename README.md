@@ -63,6 +63,12 @@ with bytes that are not valid UTF-8. When the terminal changes width the line
 is drawn again, though part of the old one may be left above it. See
 `multiline` under `set` in `joksh(1)`.
 
+On a line that takes up several rows, `k` and `j` in vi mode, and the up and
+down arrows in emacs mode, move the cursor from row to row, and go on to the
+history from the first row and the last. `-`, `+`, `^P` and `^N` always go
+straight to the history. ksh93's `multiline` has no such movement: there, `k`
+and `j` always go to the history.
+
 `$JOKSH_VERSION` says which joksh you have, such as `joksh 1.0`; joksh
 numbers its own releases. `$OKSH_VERSION` says which release of oksh it is
 built on. `$KSH_VERSION` is pdksh's, as in oksh, with joksh's after it:

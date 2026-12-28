@@ -140,6 +140,7 @@ static void	x_zots(char *);
 static void	x_zotc(int);
 static void	x_zotcp(char *);
 static void	x_load_hist(char **);
+static int	x_row(int);
 static int	x_search(char *, int, int);
 static int	x_match(char *, char *);
 static void	x_redraw(int);
@@ -195,9 +196,11 @@ static int	x_mv_forw(int);
 static int	x_mv_fword(int);
 static int	x_newline(int);
 static int	x_next_com(int);
+static int	x_next_row(int);
 static int	x_nl_next_com(int);
 static int	x_noop(int);
 static int	x_prev_com(int);
+static int	x_prev_row(int);
 static int	x_prev_histword(int);
 static int	x_search_char_forw(int);
 static int	x_search_char_back(int);
@@ -253,9 +256,11 @@ static const struct x_ftab x_ftab[] = {
 	{ x_mv_fword,		"forward-word",			XF_ARG },
 	{ x_newline,		"newline",			0 },
 	{ x_next_com,		"down-history",			XF_ARG },
+	{ x_next_row,		"down-line-or-history",		XF_ARG },
 	{ x_nl_next_com,	"newline-and-next",		0 },
 	{ x_noop,		"no-op",			0 },
 	{ x_prev_com,		"up-history",			XF_ARG },
+	{ x_prev_row,		"up-line-or-history",		XF_ARG },
 	{ x_prev_histword,	"prev-hist-word",		XF_ARG },
 	{ x_search_char_forw,	"search-character-forward",	XF_ARG },
 	{ x_search_char_back,	"search-character-backward",	XF_ARG },
@@ -911,6 +916,32 @@ static int x_end_hist(int c) { x_load_hist(histptr); return KSTD;}
 static int x_prev_com(int c) { x_load_hist(x_histp - x_arg); return KSTD;}
 
 static int x_next_com(int c) { x_load_hist(x_histp + x_arg); return KSTD;}
+
+static int x_prev_row(int c) { return x_row(-x_arg);}
+
+static int x_next_row(int c) { return x_row(x_arg);}
+
+/*
+ * Move n rows down a line that the multi-line display shows on several,
+ * or up if n is negative. If the line has too few, go on into the history
+ * with the moves that are left.
+ */
+static int
+x_row(int n)
+{
+#ifndef SMALL
+	int	cur;
+
+	cur = x_ml_row(&n, xep - xbuf, 1);
+	if (n == 0) {
+		if (cur >= 0)
+			x_goto(xbuf + cur);
+		return KSTD;
+	}
+#endif
+	x_load_hist(x_histp + n);
+	return KSTD;
+}
 
 /* Goto a particular history number obtained from argument.
  * If no argument is given history 1 is probably not what you
@@ -1672,12 +1703,12 @@ x_init_emacs(void)
 	/* man page ends here */
 
 	/* arrow keys */
-	kb_add(x_prev_com,		CTRL('['), '[', 'A', 0); /* up */
-	kb_add(x_next_com,		CTRL('['), '[', 'B', 0); /* down */
+	kb_add(x_prev_row,		CTRL('['), '[', 'A', 0); /* up */
+	kb_add(x_next_row,		CTRL('['), '[', 'B', 0); /* down */
 	kb_add(x_mv_forw,		CTRL('['), '[', 'C', 0); /* right */
 	kb_add(x_mv_back,		CTRL('['), '[', 'D', 0); /* left */
-	kb_add(x_prev_com,		CTRL('['), 'O', 'A', 0); /* up */
-	kb_add(x_next_com,		CTRL('['), 'O', 'B', 0); /* down */
+	kb_add(x_prev_row,		CTRL('['), 'O', 'A', 0); /* up */
+	kb_add(x_next_row,		CTRL('['), 'O', 'B', 0); /* down */
 	kb_add(x_mv_forw,		CTRL('['), 'O', 'C', 0); /* right */
 	kb_add(x_mv_back,		CTRL('['), 'O', 'D', 0); /* left */
 
