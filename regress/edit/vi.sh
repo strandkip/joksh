@@ -336,6 +336,14 @@ testseq "a$c100$c100$c100$c100" " # a\ba$c100$c100$c100$c100"
 # for word-code.
 testseq "T\0026\0007\0033=" " # T^\b^G\b\a"
 
+# Completing a word that cannot be parsed or expanded beeps and leaves the
+# line as it was, and the exit status, even with errexit set.
+testseq ": a\${\0033=" " # : a\${\b\a"
+testseq ": a\${\0033*" " # : a\${\b\a"
+testseq ": a\${\0033\\\\" " # : a\${\b\a"
+testseq ": \${x?no}\0033=" " # : \${x?no}\b\a"
+testseq "set -e\n: a\${\0033=" " # set -e\r\r\n # : a\${\b\a"
+
 # A search that was interrupted leaves nothing behind for the next one,
 # and a count before / starts a search as it does without one.
 testseq "\0033/abc\0003\0033/\0027a" " # /abc^C\r\n # /a"

@@ -416,6 +416,14 @@ PS1=' # '
 # for word-code.
 testseq "T\0026\0007\0033=" " # T^G\a"
 
+# Completing a word that cannot be parsed or expanded beeps and leaves the
+# line as it was, and the exit status, even with errexit set.
+testseq ": a\${\0033*b" " # : a\${\ab"
+testseq ": \${x?no}\0033=b" " # : \${x?no}\ab"
+testseq "set -e\n: a\${\0033*b" " # set -e\r\r\n # : a\${\ab"
+testseq ": \${\0033*\0025echo \$?\n" \
+    " # : \${\a\r #      \b\b\b\b\becho \$?\r\r\n0\r\n # "
+
 # Yank-pop after a yank that did not fit in the line leaves the line be.
 HISTFILE=$(mktemp)
 echo ": $(rep 4086 h)" >$HISTFILE

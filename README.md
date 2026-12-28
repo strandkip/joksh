@@ -106,6 +106,7 @@ Everything else is oksh 7.9 as released. In the order of the commits on
 | Don't complete a command from a word with a control character, which could run a command | Claude | not yet offered |
 | Start every vi search with an empty pattern on a saved line | Claude | not yet offered |
 | Don't let emacs yank-pop go back past a yank that did not fit | Claude | not yet offered |
+| Keep the line when a word to complete cannot be parsed or expanded, as with an unfinished `${` | Claude | not offered |
 | The `multiline` option, for vi and emacs mode | Claude | joksh only |
 | The name joksh, `$JOKSH_VERSION`, this README and the manual's history | Claude | joksh only |
 
