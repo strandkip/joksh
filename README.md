@@ -110,6 +110,7 @@ Everything else is oksh 7.9 as released. In the order of the commits on
 | Start every vi search with an empty pattern on a saved line | Claude | not offered; OpenBSD fixed part of it on 27 December 2026 ([22854d6](https://github.com/openbsd/src/commit/22854d6)) |
 | Don't let emacs yank-pop go back past a yank that did not fit | Claude | not offered |
 | Keep the line when a word to complete cannot be parsed or expanded, as with an unfinished `${` | Claude | not offered |
+| Include `curses.h` before `term.h`, so that ncurses is found by compilers older than C11 | Claude | not offered |
 | Build again without curses (`./configure --disable-curses`), though without `multiline` | Claude | not offered |
 | The `multiline` option, for vi and emacs mode | Claude | joksh only |
 | The name joksh, `$JOKSH_VERSION`, this README and the manual's history | Claude | joksh only |

@@ -19,14 +19,14 @@
 #include <unistd.h>
 #if !defined(SMALL) && !defined(NO_CURSES)
 #ifdef HAVE_CURSES
-# include <term.h>
 # include <curses.h>
-#elif defined(HAVE_NCURSES)
 # include <term.h>
+#elif defined(HAVE_NCURSES)
 # include <ncurses.h>
+# include <term.h>
 #elif defined(HAVE_NCURSESNCURSES)
-# include <ncurses/term.h>
 # include <ncurses/ncurses.h>
+# include <ncurses/term.h>
 #endif
 #endif
 #if !defined(SMALL) && defined(NO_CURSES)
