@@ -1,0 +1,91 @@
+#
+# Copyright (c) 2026 Joe Abley
+#
+# Permission to use, copy, modify, and distribute this software for any
+# purpose with or without fee is hereby granted, provided that the above
+# copyright notice and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+# WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+# ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+# WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+# ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+# OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+#
+# Where any part of this software is not protected by copyright, the
+# author claims no rights in it, and anyone may use, copy, modify and
+# distribute it for any purpose without restriction. The disclaimer
+# above applies to it too.
+#
+
+# Build joksh and run the line editing tests on every pull request and
+# push to main: on Linux with gcc and clang, on Linux under ASan and
+# UBSan, and on macOS. GitHub has no hosted OpenBSD runners.
+#
+# EDITWAIT gives the tests longer than the harness's own 50ms to wait
+# for the shell, since the runners are shared and can be slow.
+
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  EDITWAIT: 100
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux, gcc
+            os: ubuntu-24.04
+            cc: gcc
+          - name: Linux, clang
+            os: ubuntu-24.04
+            cc: clang
+          - name: Linux, ASan and UBSan
+            os: ubuntu-24.04
+            cc: gcc
+            cflags: >-
+              -g -O1 -fsanitize=address,undefined
+              -fno-sanitize=shift-base -fno-sanitize-recover=undefined
+              -fno-omit-frame-pointer
+            ldflags: -fsanitize=address,undefined
+          - name: macOS
+            os: macos-15
+            cc: clang
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      CC: ${{ matrix.cc }}
+      ASAN_OPTIONS: detect_leaks=0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ncurses
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libncurses-dev
+      - name: Configure
+        run: |
+          if [ -n "$TEST_CFLAGS" ]; then
+            CFLAGS=$TEST_CFLAGS LDFLAGS=$TEST_LDFLAGS ./configure
+          else
+            ./configure
+          fi
+        env:
+          TEST_CFLAGS: ${{ matrix.cflags }}
+          TEST_LDFLAGS: ${{ matrix.ldflags }}
+      - name: Build
+        run: make
+      - name: Test
+        run: make test
