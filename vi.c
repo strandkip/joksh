@@ -147,6 +147,7 @@ const unsigned char	classify[128] = {
 };
 
 #define MAXVICMD	6
+#define MAXVICOUNT	1000000	/* largest count to take */
 #define SRCHLEN		40
 
 #define INSERT		1
@@ -288,6 +289,15 @@ x_vi(char *buf, size_t len)
 	return es->linelen;
 }
 
+/* A count, or part of one, kept small enough that it cannot overflow. */
+static int
+vi_count(int n, int by, int plus)
+{
+	if (n > MAXVICOUNT / by)
+		return MAXVICOUNT;
+	return n * by + plus;
+}
+
 static int
 vi_hook(int ch)
 {
@@ -347,7 +357,7 @@ vi_hook(int ch)
 
 	case VARG1:
 		if (isdigit(ch))
-			argc1 = argc1 * 10 + ch - '0';
+			argc1 = vi_count(argc1, 10, ch - '0');
 		else {
 			curcmd[cmdlen++] = ch;
 			state = nextstate(ch);
@@ -375,12 +385,12 @@ vi_hook(int ch)
 
 	case VARG2:
 		if (isdigit(ch))
-			argc2 = argc2 * 10 + ch - '0';
+			argc2 = vi_count(argc2, 10, ch - '0');
 		else {
 			if (argc1 == 0)
 				argc1 = argc2;
 			else
-				argc1 *= argc2;
+				argc1 = vi_count(argc1, argc2, 0);
 			curcmd[cmdlen++] = ch;
 			if (ch == curcmd[0])
 				state = VCMD;
@@ -601,7 +611,8 @@ vi_insert(int ch)
 
 	if (ch == edchars.erase || ch == CTRL('h')) {
 		if (insert == REPLACE) {
-			if (es->cursor == undo->cursor) {
+			/* undo->cursor may be ahead, after a macro */
+			if (es->cursor == 0 || es->cursor == undo->cursor) {
 				vi_error();
 				return 0;
 			}
@@ -719,7 +730,12 @@ vi_insert(int ch)
 	default:
 		if (es->linelen >= es->cbufsize - 1)
 			return -1;
-		ibuf[inslen++] = ch;
+		/*
+		 * Completion shortens the line, but not what was typed. What
+		 * does not fit is not repeated.
+		 */
+		if (inslen < (int)sizeof(ibuf))
+			ibuf[inslen++] = ch;
 		if (insert == INSERT) {
 			memmove(&es->cbuf[es->cursor+1], &es->cbuf[es->cursor],
 			    es->linelen - es->cursor);
