@@ -107,6 +107,7 @@ static int	xx_cols;
 static int	x_col;
 static int	x_displen;
 static int	x_arg;		/* general purpose arg */
+#define X_ARG_MAX	1000000	/* largest arg to take */
 static int	x_arg_defaulted;/* x_arg not explicitly set; defaulted to 1 */
 
 static int	xlp_valid;
@@ -1080,7 +1081,7 @@ x_search_hist(int c)
 static int
 x_search(char *pat, int sameline, int offset)
 {
-	char **hp;
+	char **hp, *cp;
 	int i;
 
 	for (hp = x_histp - (sameline ? 0 : 1) ; hp >= history; --hp) {
@@ -1089,7 +1090,9 @@ x_search(char *pat, int sameline, int offset)
 			if (offset < 0)
 				x_e_putc('\n');
 			x_load_hist(hp);
-			x_goto(xbuf + i + strlen(pat) - (*pat == '^'));
+			/* the match may be past what fitted in the buffer */
+			cp = xbuf + i + strlen(pat) - (*pat == '^');
+			x_goto(cp > xep ? xep : cp);
 			return i;
 		}
 	}
@@ -1431,7 +1434,7 @@ kb_encode(const char *s)
 static char *
 kb_decode(const char *s)
 {
-	static char		l[LINE + 1];
+	static char		l[2 * LINE + 1];	/* ^X for control characters */
 	unsigned int		i, at = 0;
 
 	l[0] = '\0';
@@ -1571,6 +1574,12 @@ x_bind(const char *a1, const char *a2,
 		TAILQ_FOREACH(k, &kblist, entry)
 			kb_print(k);
 		return (0);
+	}
+
+	/* x_emacs() reads up to a whole character past a partial match */
+	if (strlen(a1) > LINE - 4 || (a2 != NULL && strlen(a2) > LINE)) {
+		bi_errorf("key sequence or string too long");
+		return (1);
 	}
 
 	snprintf(in, sizeof in, "%s", kb_encode(a1));
@@ -2135,7 +2144,10 @@ x_set_arg(int c)
 	int first = 1;
 
 	for (; c >= 0 && isdigit(c); c = x_e_getc(), first = 0)
-		n = n * 10 + (c - '0');
+		if (n < X_ARG_MAX)
+			n = n * 10 + (c - '0');
+	if (n > X_ARG_MAX)
+		n = X_ARG_MAX;
 	if (c < 0 || first) {
 		x_e_putc(BEL);
 		x_arg = 1;
