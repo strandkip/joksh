@@ -43,3 +43,8 @@ check "long word" ok "$long"'
 check "long word, assigned" "ab/ ok" "$long"'
 	y="$x${u:=$n}"; [ "$y" = "${x}ab/" ] && echo "$u ok"'
 
+# More empty arguments than the bytes that echo starts with.
+check "empty arguments" 2047 'set -- ""
+	for i in 1 2 3 4 5 6 7 8 9 10 11; do set -- "$@" "$@"; done
+	x=$(echo "$@"); echo ${#x}'
+
