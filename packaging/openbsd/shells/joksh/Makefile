@@ -1,6 +1,6 @@
 COMMENT=	portable OpenBSD ksh with multi-line editing
 
-V=		1.1.1
+V=		1.2
 DISTNAME=	joksh-${V}
 CATEGORIES=	shells
 HOMEPAGE=	https://github.com/strandkip/joksh

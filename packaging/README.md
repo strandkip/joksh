@@ -18,7 +18,10 @@ joksh numbers its own releases, from `joksh 1.0`; they do not follow
 oksh's. The version is set in one place, `JOKSH` in `version.c`,
 and `$OKSH_VERSION` says which release of oksh a joksh is built on.
 Taking a new oksh release makes a new joksh release. The tag for a
-release is `joksh-` and the version, as in `joksh-1.0`. A version is
+release is `joksh-` and the version, as in `joksh-1.0`. A release that
+changes the shell takes the next second number, as 1.2 did; one that
+only corrects how the last was built adds a third, as 1.1.1 did. A
+version is
 dotted numbers only, as neither MacPorts nor OpenBSD packages can have a
 hyphen in one.
 
