@@ -30,6 +30,7 @@ typedef struct mbox {
  */
 
 static mbox_t	*mplist;
+static char	*mpval;		/* what the paths in mplist point into */
 static mbox_t	mbox;
 static struct	timespec mlastchkd;	/* when mail was last checked */
 static time_t	mailcheck_interval;
@@ -118,7 +119,7 @@ mpset(char *mptoparse)
 
 	munset( mplist );
 	mplist = NULL;
-	mval = str_save(mptoparse, APERM);
+	mval = mpval = str_save(mptoparse, APERM);
 	while (mval) {
 		mpath = mval;
 		if ((mval = strchr(mval, ':')) != NULL) {
@@ -161,10 +162,10 @@ munset(mbox_t *mlist)
 	while (mlist != NULL) {
 		mbp = mlist;
 		mlist = mbp->mb_next;
-		if (!mlist)
-			afree(mbp->mb_path, APERM);
 		afree(mbp, APERM);
 	}
+	afree(mpval, APERM);
+	mpval = NULL;
 }
 
 static mbox_t *

@@ -48,3 +48,7 @@ check "empty arguments" 2047 'set -- ""
 	for i in 1 2 3 4 5 6 7 8 9 10 11; do set -- "$@" "$@"; done
 	x=$(echo "$@"); echo ${#x}'
 
+# An empty path at the start of MAILPATH.
+check "empty mail path" ok 'MAILPATH=:/nonexistent; MAILPATH=; MAILPATH=:
+	unset MAILPATH; echo ok'
+
