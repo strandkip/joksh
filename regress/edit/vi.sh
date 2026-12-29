@@ -194,6 +194,12 @@ testseq "one zero\00330cf \0033\$a \0033p" \
 testseq "abcd\00332h2Rx\0033" " # abcd\b\b\bxx\b"
 testseq "abcdef\00334h2Rxy\0033" " # abcdef\b\b\b\b\bxyxy\b"
 
+# Backspace after an R in a macro stops at the start of the line. A count
+# too large for an int is still a large count.
+testseq "alias _a=0R\nabcd\0033@a\0010\0010xy" \
+    " # alias _a=0R\r\r\n # abcd\b\b\b\b\a\axy"
+testseq "abcd\00334294967196|x" " # abcd\b \b\b"
+
 # r: Replace character.
 testseq "abcd\00332h2rxiy" " # abcd\b\b\bxx\byxd\b\b"
 testseq "\0303\0266\0033ro" " # \0303\0266\bo \b\b"

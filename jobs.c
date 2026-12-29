@@ -137,6 +137,7 @@ static void		j_startjob(Job *);
 static int		j_waitj(Job *, int, const char *);
 static void		j_sigchld(int);
 static void		j_print(Job *, int, struct shf *);
+static const char	*sigmess(int);
 static Job		*j_lookup(const char *, int *);
 static Job		*new_job(void);
 static Proc		*new_proc(void);
@@ -1080,7 +1081,7 @@ j_waitj(Job *j,
 		 */
 		status = j->last_proc->status;
 		if (Flag(FMONITOR) && j->state == PSIGNALLED &&
-		    WIFSIGNALED(status) &&
+		    WIFSIGNALED(status) && WTERMSIG(status) < NSIG &&
 		    (sigtraps[WTERMSIG(status)].flags & TF_TTY_INTR))
 			trapsig(WTERMSIG(status));
 	}
@@ -1298,6 +1299,15 @@ check_job(Job *j)
 	}
 }
 
+/* What a signal is called. Real-time signals are past the end of sigtraps[]. */
+static const char *
+sigmess(int sig)
+{
+	if (sig < 0 || sig >= NSIG)
+		return "Unknown signal";
+	return sigtraps[sig].mess;
+}
+
 /*
  * Print job status in either short, medium or long format.
  *
@@ -1338,7 +1348,7 @@ j_print(Job *j, int how, struct shf *shf)
 			strlcpy(buf, "Running", sizeof buf);
 			break;
 		case PSTOPPED:
-			strlcpy(buf, sigtraps[WSTOPSIG(p->status)].mess,
+			strlcpy(buf, sigmess(WSTOPSIG(p->status)),
 			    sizeof buf);
 			break;
 		case PEXITED:
@@ -1361,7 +1371,7 @@ j_print(Job *j, int how, struct shf *shf)
 			    WTERMSIG(p->status) == SIGPIPE)) {
 				buf[0] = '\0';
 			} else
-				strlcpy(buf, sigtraps[WTERMSIG(p->status)].mess,
+				strlcpy(buf, sigmess(WTERMSIG(p->status)),
 				    sizeof buf);
 			break;
 		}

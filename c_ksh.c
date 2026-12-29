@@ -348,8 +348,10 @@ c_print(char **wp)
 			}
 			Xput(xs, xp, c);
 		}
-		if (*++wp != NULL)
+		if (*++wp != NULL) {
+			Xcheck(xs, xp);
 			Xput(xs, xp, ' ');
+		}
 	}
 	if (flags & PO_NL)
 		Xput(xs, xp, '\n');

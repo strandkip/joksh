@@ -105,7 +105,8 @@ Building and testing
 
 * `./configure && make && make test`, in the tree. `make test` builds
   the pty harness in `regress/edit` and runs `emacs.sh` and `vi.sh` with
-  the built shell as the interpreter (their `echo` needs ksh's), then
+  the built shell as the interpreter (their `echo` needs ksh's), after
+  `shell.sh`, joksh's own tests of the shell rather than its editors, then
   runs both again with `multiline` set on a dumb terminal, where nothing
   may change.
 * The generated Makefile has no header dependencies. After changing a

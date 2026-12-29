@@ -1,4 +1,5 @@
-# Line editing tests, from OpenBSD's regress/bin/ksh/edit.
+# Line editing tests, from OpenBSD's regress/bin/ksh/edit, and some of
+# the shell itself.
 #
 # Build the shell first; "make test" at the top of the tree builds it and
 # then runs these. The scripts are run by the shell under test, not by
@@ -12,9 +13,11 @@ CC ?=		cc
 KSH ?=		../../joksh
 LIBUTIL ?=	-lutil
 
+# shell.sh is joksh's own, and tests the shell rather than its editors.
 # The last two runs check that multiline changes nothing on a terminal
 # without what it needs.
 all: edit
+	${KSH} ./shell.sh . ${KSH}
 	${KSH} ./emacs.sh . ${KSH}
 	${KSH} ./vi.sh . ${KSH}
 	TERM=dumb KSHFLAGS="-o multiline" ${KSH} ./emacs.sh . ${KSH}

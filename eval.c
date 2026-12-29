@@ -145,7 +145,7 @@ evalonestr(char *cp, int f)
 /* for nested substitution: ${var:=$var2} */
 typedef struct SubType {
 	short	stype;		/* [=+-?%#] action after expanded word */
-	short	base;		/* begin position of expanded word */
+	ptrdiff_t base;		/* begin position of expanded word */
 	short	f;		/* saved value of f (DOPAT, etc) */
 	struct tbl *var;	/* variable for ${var..} */
 	short	quote;		/* saved value of quote (for ${..[%#]..}) */

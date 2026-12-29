@@ -432,6 +432,14 @@ testseq "$(rep 40 y)\0001\0013\0020\0001\0031\0033y" \
 rm -f $HISTFILE
 HISTFILE=
 
+# An argument too large for an int is still a large one.
+testseq "hello\00334294967196\0006X" " # hello\aX"
+
+# bind refuses keys and strings longer than a line.
+x4='x=0123456789; for i in 1 2 3 4 5 6 7 8 9; do x=$x$x; done'
+testseq "$x4\nbind \"\$x\"\nbind -m \"^Xq=\$x\"\n" \
+    " # $x4\r\r\n # bind \"\$x\"\r\r\n$KSH: bind: key sequence or string too long\r\n # bind -m \"^Xq=\$x\"\r\r\n$KSH: bind: key sequence or string too long\r\n # "
+
 # joksh: configure found no curses, so there is no multi-line display.
 grep -q '^#define NO_CURSES' ../../pconfig.h && exit 0
 
