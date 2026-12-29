@@ -11,7 +11,7 @@
  * $KSH_VERSION, which keeps "PD KSH" for scripts that look for it.
  * packaging/release.sh reads it from here.
  */
-#define JOKSH	"joksh 1.1.1"
+#define JOKSH	"joksh 1.2"
 
 const char ksh_version [] =
 	"@(#)PD KSH v5.2.14 99/07/13.2 (" JOKSH ")";
