@@ -52,3 +52,8 @@ check "empty arguments" 2047 'set -- ""
 check "empty mail path" ok 'MAILPATH=:/nonexistent; MAILPATH=; MAILPATH=:
 	unset MAILPATH; echo ok'
 
+# A command killed by a signal past the shell's own table of them.
+if [ "$(uname)" = Linux ]; then
+	check "real-time signal" "Unknown signal 
+168" 'sh -c "kill -40 \$\$"; echo $?'
+fi
