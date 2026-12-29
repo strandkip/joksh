@@ -112,6 +112,12 @@ Everything else is oksh 7.9 as released. In the order of the commits on
 | Keep the line when a word to complete cannot be parsed or expanded, as with an unfinished `${` | Claude | not offered |
 | Include `curses.h` before `term.h`, so that ncurses is found by compilers older than C11 | Claude | not offered |
 | Build again without curses (`./configure --disable-curses`), though without `multiline` | Claude | not offered |
+| Expand `${...}` with a word correctly after more than 32,767 bytes in the same word | Claude | not offered |
+| Make room for the spaces that `echo` puts between empty arguments | Claude | not offered |
+| Free the right thing when `MAILPATH` starts with an empty path | Claude | not offered |
+| Report a command killed by a real-time signal, on Linux, without reading past the table of signals | Claude | not offered |
+| Keep the vi editor inside its buffers after a macro, a completion or a very large count | Claude | not offered |
+| Keep the emacs editor inside its buffers with long bindings, large arguments and long history lines | Claude | not offered |
 | The `multiline` option, for vi and emacs mode | Claude | joksh only |
 | The name joksh, `$JOKSH_VERSION`, this README and the manual's history | Claude | joksh only |
 
